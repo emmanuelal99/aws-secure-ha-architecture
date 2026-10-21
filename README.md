@@ -11,7 +11,7 @@
 
 The web tier, database, and cache are placed in private subnets across two Availability Zones, and can only be reached through the Application Load Balancer. Every API action in the account is recorded, and costs are capped by design.
 
-This project was built with **AWS Academy student lab**, which made some AWS services unavailable. I tried each blocked control, recorded the denial, and documented a compensating control. Every claim below is backed by a screenshot from the live environment, including the places where what was deployed differs from what was designed.
+This project was built with **AWS Academy student lab**, which made some AWS services unavailable. 
 
 | | |
 | :--- | :--- |
@@ -48,18 +48,16 @@ This project was built with **AWS Academy student lab**, which made some AWS ser
 
 ### The business problem
 
-This project was built for a fictional marine platform that collects oceanographic data, which is expanding from **collecting data** to **real-time environmental analytics and predictive modelling**. That shift brings large, unpredictable data volumes, and BMT's on-premises infrastructure cannot scale to meet them economically.
+This project was built for a fictional marine platform that collects oceanographic data, which is expanding from **collecting data** to **real-time environmental analytics and predictive modelling**. That shift brings large, unpredictable data volumes, and on-premises infrastructure cannot scale to meet them economically.
 
-
-**This project is the public cloud part of that strategy.**
 
 ### What the environment had to deliver
 
 | # | Requirement | Why it matters to BMT | How it is met |
 | :-: | :--- | :--- | :--- |
 | 1 | **Stay available** When infrastructure fails | Analytics and research work can continue even if a server or data centre fails. | Multi-AZ compute and database, ELB health checks, Auto Scaling self-healing |
-| 2 | **Protect sensitive data** | The Board raised data sovereignty and confidentiality concerns | Data stays private and secure with private networks, private S3 access, encryption, and blocked public access. |
-| 3 | **Control cost** | The Board feared unexpected cloud costs | Cost is controlled with a regional NAT Gateway, Glacier storage, capped scaling, and avoiding unnecessary managed-key costs. |
+| 2 | **Protect sensitive data** | Data stays private and secure with private networks, private S3 access, encryption, and blocked public access. |
+| 3 | **Control cost** |  Cost is controlled with a regional NAT Gateway, Glacier storage, capped scaling, and avoiding unnecessary managed-key costs. |
 | 4 | **Scale with demand** | Marine operations can cause data volumes to change sharply. | Target Tracking Auto Scaling on CPU |
 
 ---
@@ -68,7 +66,7 @@ This project was built for a fictional marine platform that collects oceanograph
 
 AWS was chosen because of three capabilities that map directly onto the project's requirements:
 
-- **Isolation:** VPCs and Gateway VPC Endpoints keep telemetry traffic off the public internet, which addresses the Board's sovereignty concerns.
+- **Isolation:** VPCs and Gateway VPC Endpoints keep telemetry traffic off the public internet, which addresses sovereignty concerns.
 - **Automated cost control:** S3 lifecycle rules automatically move old data to Glacier.
 - **Repeatable, elastic compute:** Launch Templates and Auto Scaling Groups provide servers that build themselves and scale in and out.
 
