@@ -11,7 +11,7 @@
 
 The web tier, database, and cache are placed in private subnets across two Availability Zones, and can only be reached through the Application Load Balancer. Every API action in the account is recorded, and costs are capped by design.
 
-This project was built with **AWS Academy student lab**, which made some AWS services unavailable. 
+This project was built in an **AWS Academy student lab**, which made some AWS services unavailable. Each blocked control is documented with the alternative used and the production fix ([details](#working-within-aws-student-lab-limits)).
 
 | | |
 | :--- | :--- |
@@ -34,7 +34,7 @@ This project was built with **AWS Academy student lab**, which made some AWS ser
 - [Build and Evidence](#build-and-evidence)
 - [Security Controls](#security-controls)
 - [Monitoring and Auditing](#monitoring-and-auditing)
-- [Cost Governance and Sustainability](#cost-governance-and-sustainability)
+- [Cost Governance](#cost-governance)
 - [Working Within AWS Student Lab Limits](#working-within-aws-student-lab-limits)
 - [Engineering Problems Solved](#engineering-problems-solved)
 - [Design Decisions and Alternatives](#design-decisions-and-alternatives)
@@ -48,17 +48,16 @@ This project was built with **AWS Academy student lab**, which made some AWS ser
 
 ### The business problem
 
-This project was built for a fictional marine platform that collects oceanographic data, which is expanding from **collecting data** to **real-time environmental analytics and predictive modelling**. That shift brings large, unpredictable data volumes, and on-premises infrastructure cannot scale to meet them economically.
-
+This project was built for **BMT**, a fictional marine technology company that collects oceanographic data with autonomous platforms. BMT is expanding from **collecting data** to **real-time environmental analytics and predictive modelling**. That shift brings large, unpredictable data volumes, and its on-premises infrastructure cannot scale to meet them economically.
 
 ### What the environment had to deliver
 
 | # | Requirement | Why it matters to BMT | How it is met |
 | :-: | :--- | :--- | :--- |
-| 1 | **Stay available** When infrastructure fails | Analytics and research work can continue even if a server or data centre fails. | Multi-AZ compute and database, ELB health checks, Auto Scaling self-healing |
-| 2 | **Protect sensitive data** | Data stays private and secure with private networks, private S3 access, encryption, and blocked public access. |
-| 3 | **Control cost** |  Cost is controlled with a regional NAT Gateway, Glacier storage, capped scaling, and avoiding unnecessary managed-key costs. |
-| 4 | **Scale with demand** | Marine operations can cause data volumes to change sharply. | Target Tracking Auto Scaling on CPU |
+| 1 | **Stay available** when infrastructure fails | Analytics and research work must continue even if a server or data centre fails | Multi-AZ compute and database, ELB health checks, Auto Scaling self-healing |
+| 2 | **Protect sensitive data** | Research and telemetry data must stay confidential and under BMT's control | Private subnets with no public IPs, private S3 access path, encryption, Block Public Access |
+| 3 | **Control cost** | Pay-as-you-go pricing can cause unexpected "bill shock" | Regional NAT Gateway, Glacier lifecycle, capped scaling, no per-key KMS charges |
+| 4 | **Scale with demand** | Marine operations can cause data volumes to change sharply | Target Tracking Auto Scaling on CPU |
 
 ---
 
@@ -66,7 +65,7 @@ This project was built for a fictional marine platform that collects oceanograph
 
 AWS was chosen because of three capabilities that map directly onto the project's requirements:
 
-- **Isolation:** VPCs and Gateway VPC Endpoints keep telemetry traffic off the public internet, which addresses sovereignty concerns.
+- **Isolation:** VPCs and Gateway VPC Endpoints keep telemetry traffic off the public internet, which addresses BMT's data sovereignty concerns.
 - **Automated cost control:** S3 lifecycle rules automatically move old data to Glacier.
 - **Repeatable, elastic compute:** Launch Templates and Auto Scaling Groups provide servers that build themselves and scale in and out.
 
@@ -110,7 +109,7 @@ Heavier options were considered and rejected as over-engineering for this worklo
 
 ---
 
-## Visual Proof 
+## Proof It Works
 
 The architecture was deployed and served traffic end-to-end.
 
@@ -284,9 +283,9 @@ The EC2 group was created correctly (Figure 15). When I reviewed my evidence aft
 
 ---
 
-## Cost Governance and Sustainability
+## Cost Governance
 
-Moving to the cloud changes spending from fixed capital expenditure (CapEx) to pay-as-you-go operating expenditure (OpEx). That flexibility is what creates the "bill shock" risk the Board was worried about, so cost controls were built into the architecture itself:
+Moving to the cloud changes spending from fixed capital expenditure (CapEx) to pay-as-you-go operating expenditure (OpEx). That flexibility also creates the risk of "bill shock", so cost controls were built into the architecture itself:
 
 | FinOps control | Effect |
 | :--- | :--- |
@@ -297,7 +296,6 @@ Moving to the cloud changes spending from fixed capital expenditure (CapEx) to p
 | **AWS-managed and S3-managed keys** | No monthly per-key charge |
 | **Right-sized services** (`t3.micro`, `db.t3.micro`, `cache.t3.micro`) | Matches the proof-of-concept load |
 | **No EKS, VPC Lattice or ARC zonal shift** | Avoids paying for complexity the workload doesn't need |
-
 
 ---
 
@@ -337,7 +335,6 @@ In each case the control was **attempted**, the denial was **recorded**, and a *
   <img src="images/route-conflict-error.png" alt="VPC console error: there was an error creating VPC endpoint, route table already has a route with destination-prefix-list-id pl-63a5400a, with the private route tables selected below." width="850">
 </p>
 <p align="center"><sub><b>Figure 21. Proof:</b> The route-table conflict met during endpoint creation. Resolving it meant working out how gateway endpoints insert prefix-list routes into route tables.</sub></p>
-
 
 ---
 
@@ -416,13 +413,13 @@ A NAT Gateway in every AZ improves resilience but costs more because each one ha
 | FinOps | Regional NAT, Glacier lifecycle, capped scaling, managed-key cost avoidance |
 | Automation | Launch Templates, User Data bootstrap, Target Tracking scaling |
 | Problem solving | Compensating controls for three IAM denials, and diagnosis of a routing conflict |
-| Risk management | Residual risk register with planned mitigations |
-| Technical documentation | Decision records, trade-off analysis, designed-vs-deployed traceability |
+| Risk management | Designed-vs-deployed gaps and lab limits documented, each with a production fix |
+| Technical documentation | Decision records, trade-off analysis, evidence-backed write-up |
 
 ---
 
 ## Project Context
 
-This project was completed as part of my **MSc in Cloud and Network Security** project at the **University of Greater Manchester**.
+This project was completed as part of my **MSc in Cloud and Network Security** at the **University of Greater Manchester**.
 
 **Technologies:** AWS VPC · EC2 · Auto Scaling · Application Load Balancer · RDS for MySQL · ElastiCache for Redis · S3 · S3 Glacier · VPC Endpoints · NAT Gateway · CloudWatch · CloudTrail · IAM · KMS
