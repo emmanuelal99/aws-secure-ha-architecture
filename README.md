@@ -298,7 +298,6 @@ Moving to the cloud changes spending from fixed capital expenditure (CapEx) to p
 | **Right-sized services** (`t3.micro`, `db.t3.micro`, `cache.t3.micro`) | Matches the proof-of-concept load |
 | **No EKS, VPC Lattice or ARC zonal shift** | Avoids paying for complexity the workload doesn't need |
 
-**Sustainability:** on-premises estates are sized for peak load, so much of their capacity sits idle while still drawing power. Auto Scaling **scales in** when demand drops, so energy use follows the real workload. Running on hyperscale data centres, which are more energy-efficient than typical on-premises facilities, adds to that benefit.
 
 ---
 
