@@ -1,6 +1,6 @@
 # AWS Cloud Infrastructure & Security Architecture
 
-### BlueTide Marine Technologies (BMT): a secure, highly available, cost-governed three-tier deployment on AWS
+### A secure, highly available, cost-governed three-tier deployment on AWS
 
 ![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900?logo=amazonaws&logoColor=white)
 ![Region](https://img.shields.io/badge/Region-us--east--1-232F3E)
@@ -9,9 +9,9 @@
 ![FinOps](https://img.shields.io/badge/FinOps-Cost--Governed-2ea043)
 ![Environment](https://img.shields.io/badge/Built%20in-AWS%20Academy%20Learner%20Lab-lightgrey)
 
-Designed, built and **ran** the public cloud part of a hybrid cloud strategy for a marine technology company. The web tier, database and cache run in private subnets across two Availability Zones, and the only way in from the internet is an Application Load Balancer. Every API action in the account is recorded, and costs are capped by design.
+The web tier, database, and cache are placed in private subnets across two Availability Zones, and can only be reached through the Application Load Balancer. Every API action in the account is recorded, and costs are capped by design.
 
-The build was done in an **AWS Academy student lab**, which blocks some AWS services. I tried each blocked control, recorded the denial, and documented a compensating control, a residual risk and the production upgrade path. Every claim below is backed by a screenshot from the live environment, including the places where what was deployed differs from what was designed.
+This project was built with **AWS Academy student lab**, which made some AWS services unavailable. I tried each blocked control, recorded the denial, and documented a compensating control. Every claim below is backed by a screenshot from the live environment, including the places where what was deployed differs from what was designed.
 
 | | |
 | :--- | :--- |
@@ -21,7 +21,6 @@ The build was done in an **AWS Academy student lab**, which blocks some AWS serv
 | **Data** | RDS for MySQL 8.4 (Multi-AZ), ElastiCache for Redis 7.1, S3 with a 30-day Glacier lifecycle rule |
 | **Security** | Private tiers with no public IPs, encryption at rest, Redis encryption in transit, S3 Block Public Access, multi-region CloudTrail |
 | **Result** | Site served through the ALB from 2 healthy instances in 2 AZs ([proof](#proof-it-works)) |
-| **Built** | March 2026, as Assignment 2 of my MSc in Cloud and Network Security |
 
 ---
 
@@ -38,7 +37,6 @@ The build was done in an **AWS Academy student lab**, which blocks some AWS serv
 - [Cost Governance and Sustainability](#cost-governance-and-sustainability)
 - [Working Within AWS Student Lab Limits](#working-within-aws-student-lab-limits)
 - [Engineering Problems Solved](#engineering-problems-solved)
-- [Residual Risks](#residual-risks)
 - [Design Decisions and Alternatives](#design-decisions-and-alternatives)
 - [Production Roadmap](#production-roadmap)
 - [Skills Demonstrated](#skills-demonstrated)
@@ -50,12 +48,8 @@ The build was done in an **AWS Academy student lab**, which blocks some AWS serv
 
 ### The business problem
 
-BlueTide Marine Technologies (BMT) is a case-study organisation that runs autonomous marine platforms to collect ocean and weather data. It is expanding from **collecting data** to **real-time environmental analytics and predictive modelling**. That shift brings large, unpredictable data volumes, and BMT's on-premises infrastructure cannot scale to meet them economically.
+This project was built for a fictional marine platform that collects oceanographic data, which is expanding from **collecting data** to **real-time environmental analytics and predictive modelling**. That shift brings large, unpredictable data volumes, and BMT's on-premises infrastructure cannot scale to meet them economically.
 
-My earlier critical evaluation (Assignment 1) recommended a **hybrid cloud**:
-
-- **Kept on-premises:** BMT's proprietary algorithms, which the Board considered too sensitive to move.
-- **Moved to public cloud:** processing of the data streams, which need elastic capacity.
 
 **This project is the public cloud part of that strategy.**
 
@@ -72,7 +66,7 @@ My earlier critical evaluation (Assignment 1) recommended a **hybrid cloud**:
 
 ## Why AWS and This Architecture
 
-AWS was chosen because of three capabilities that map directly onto BMT's requirements:
+AWS was chosen because of three capabilities that map directly onto the project's requirements:
 
 - **Isolation:** VPCs and Gateway VPC Endpoints keep telemetry traffic off the public internet, which addresses the Board's sovereignty concerns.
 - **Automated cost control:** S3 lifecycle rules automatically move old data to Glacier.
@@ -118,9 +112,9 @@ Heavier options were considered and rejected as over-engineering for this worklo
 
 ---
 
-## Proof It Works
+## Visual Proof 
 
-The architecture was deployed and served traffic end to end.
+The architecture was deployed and served traffic end-to-end.
 
 <p align="center">
   <img src="images/live-web-app.png" alt="Browser at bmt-app-alb-966160554.us-east-1.elb.amazonaws.com showing the BMT Cloud Infrastructure web page with a System Online badge; the browser marks the connection as Not Secure because it is HTTP." width="900">
@@ -347,17 +341,6 @@ In each case the control was **attempted**, the denial was **recorded**, and a *
 </p>
 <p align="center"><sub><b>Figure 21. Proof:</b> The route-table conflict met during endpoint creation. Resolving it meant working out how gateway endpoints insert prefix-list routes into route tables.</sub></p>
 
----
-
-## Residual Risks
-
-| Risk | Cause | Current mitigation | Planned mitigation |
-| :--- | :--- | :--- | :--- |
-| **Layer 7 attacks** (e.g. HTTP floods, injection) | No WAF or CloudFront in front of the ALB (blocked by the lab) | Private tiers, CloudTrail | CloudFront + AWS WAF |
-| **Unencrypted user-to-ALB traffic** | HTTP listener only | Traffic beyond the ALB stays inside the VPC | ACM certificate + HTTPS listener with HTTP → HTTPS redirect |
-| **Servers reachable from inside the VPC without going through the ALB** | Servers share the ALB's security group (open on 80/443) | No public IPs; no inbound internet route to private subnets | Attach `bmt-ec2-web-sg` via new launch template version + instance refresh |
-| **Key-management lock-in** | Dependence on AWS-managed keys | Encryption at rest is still enforced | Customer-managed keys; review portability for a multi-cloud future |
-| **Cache single point of failure** | Single-node Redis | The cache holds no data of record, which stays in RDS | Replica in the second AZ with automatic failover |
 
 ---
 
@@ -443,8 +426,6 @@ A NAT Gateway in every AZ improves resilience but costs more because each one ha
 
 ## Project Context
 
-This project was completed as an **Assignment** of my **MSc in Cloud and Network Security** at the **University of Greater Manchester**. It followed a critical evaluation of BMT's infrastructure and covers the practical design, implementation and reflection for the public cloud part of the recommended hybrid strategy.
-
-The README describes what was actually deployed. Any differences from the original design, such as security groups, S3 encryption, and the HTTP-only listener, are clearly explained and supported with evidence.
+This project was completed as part of my **MSc in Cloud and Network Security** project at the **University of Greater Manchester**.
 
 **Technologies:** AWS VPC · EC2 · Auto Scaling · Application Load Balancer · RDS for MySQL · ElastiCache for Redis · S3 · S3 Glacier · VPC Endpoints · NAT Gateway · CloudWatch · CloudTrail · IAM · KMS
